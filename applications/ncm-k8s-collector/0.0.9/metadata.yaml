@@ -16,6 +16,15 @@ certifications:
 licensing:
 - Pro
 - Ultimate
+requiredDependencies: []
+dependsOn:
+  # Soft dependency: Prometheus (kube-prometheus-stack) is a hint, not a hard
+  # requirement. requiredDependencies is left empty on purpose, because on NKP 2.19
+  # a missing or failed required dependency stops this app from deploying. NCM
+  # onboarding/GitOps installs the monitoring stack first when it is available.
+  - type: PlatformApplication
+    name: kube-prometheus-stack
+    optional: true
 scope:
 - workspace
 icon: ""
