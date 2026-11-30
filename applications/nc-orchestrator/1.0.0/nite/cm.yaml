@@ -64,11 +64,10 @@ data:
         enabled: true
       # Creates CM nutanix-iam-token-exchange-traefik-overrides. Phase-8 Job:
       #  1) sets AppDeployment/traefik configMapName to that CM
-      #  2) copies it into traefik-overrides (what Traefik HR actually merges —
-      #     AppDeployment syncs to traefik-cluster-overrides, which HR ignores)
+      #  2) copies it into traefik-overrides + traefik-cluster-overrides
+      #     (HR valuesFrom merges both; cluster-overrides wins on list keys)
       #  3) patches shared forwardauth* middlewares → http://127.0.0.1:8090/
-      #  4) ensures auth-dispatch IAM-cookie route → celine FA (VIP one-password
-      #     after interceptDexCallback seeds NTNX_IAM_ID_TOKEN)
+      #  4) auth-dispatch IAM-cookie → celine.celine:8091 (needs allowCrossNamespace)
       kommanderOverrides:
         enabled: true
         # Point shared forwardauth* at auth-dispatch:
@@ -76,4 +75,13 @@ data:
         #   NTNX_IAM_ID_TOKEN cookie → celine /forwardauth/kommander
         #   else → stock TFA (first VIP login)
         switchMiddlewares: true
+        # Helm replaces additionalArguments lists — must repeat Kommander defaults
+        # plus allowCrossNamespace so auth-dispatch can target celine/celine
+        # without stale hand-maintained Endpoints.
+        additionalArguments:
+          - --serversTransport.insecureSkipVerify=true
+          - --api.basePath=/dkp/traefik
+          - --entrypoints.web.http.redirections.entryPoint.to=:443
+          - --entrypoints.web.http.redirections.entryPoint.scheme=https
+          - --providers.kubernetescrd.allowCrossNamespace=true
 ---

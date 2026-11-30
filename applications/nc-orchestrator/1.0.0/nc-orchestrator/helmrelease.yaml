@@ -1,12 +1,12 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
-  name: ${releaseName}-${appVersion}-chart
+  name: ${releaseName}-nc-orchestrator-chart
   namespace: ${releaseNamespace}
 spec:
-  interval: 24h
+  interval: 1m
   ref:
-    tag: 1.0.6
+    tag: 1.0.8
   url: oci://harbor.eng.nutanix.com/nc-orchestrator/nc-orchestrator
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -17,7 +17,7 @@ metadata:
 spec:
   chartRef:
     kind: OCIRepository
-    name: ${releaseName}-${appVersion}-chart
+    name: ${releaseName}-nc-orchestrator-chart
     namespace: ${releaseNamespace}
   install:
     crds: CreateReplace

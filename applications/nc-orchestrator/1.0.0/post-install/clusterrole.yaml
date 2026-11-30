@@ -4,7 +4,7 @@ metadata:
   name: iamv2-postinstall
 rules:
   - apiGroups: [""]
-    resources: ["secrets", "services", "configmaps"]
+    resources: ["secrets", "services", "configmaps", "endpoints"]
     verbs: ["get", "list", "create", "update", "patch", "delete"]
   - apiGroups: ["apps"]
     resources: ["deployments"]
@@ -13,7 +13,7 @@ rules:
     resources: ["ingresses"]
     verbs: ["get", "list", "update", "patch"]
   - apiGroups: ["traefik.io", "traefik.containo.us"]
-    resources: ["middlewares"]
+    resources: ["middlewares", "ingressroutes"]
     verbs: ["get", "list", "create", "update", "patch"]
   - apiGroups: ["dex.mesosphere.io"]
     resources: ["connectors"]

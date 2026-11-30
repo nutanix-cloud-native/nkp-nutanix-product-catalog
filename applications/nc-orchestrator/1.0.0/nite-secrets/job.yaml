@@ -13,7 +13,7 @@ spec:
       containers:
         - name: nite-secrets
           # Rebuild/push jobs image that includes ensure-nite-secrets before install.
-          image: harbor.eng.nutanix.com/nc-orchestrator/nutanix-central-orchestrator:precommit-nutanix-central-orchestrator-e65b106
+          image: harbor.eng.nutanix.com/nc-orchestrator/nutanix-central-orchestrator:precommit-nutanix-central-orchestrator-fc0f931
           imagePullPolicy: IfNotPresent
           env:
             - name: IAM_NAMESPACE

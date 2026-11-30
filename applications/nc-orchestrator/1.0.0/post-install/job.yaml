@@ -12,7 +12,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: dex-registration
-          image: harbor.eng.nutanix.com/nc-orchestrator/nutanix-central-orchestrator:precommit-nutanix-central-orchestrator-e65b106
+          image: harbor.eng.nutanix.com/nc-orchestrator/nutanix-central-orchestrator:precommit-nutanix-central-orchestrator-fc0f931
           imagePullPolicy: IfNotPresent
           env:
             - name: WORKSPACE_NAMESPACE
