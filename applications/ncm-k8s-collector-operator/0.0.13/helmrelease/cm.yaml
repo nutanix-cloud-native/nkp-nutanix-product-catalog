@@ -18,4 +18,8 @@ metadata:
   namespace: ${releaseNamespace}
 data:
   values.yaml: |-
-    {}
+    # The operator chart defaults collectorApp.name to the collector App it
+    # was built against; pin it to the ncm-k8s-collector version shipped in
+    # this catalog so the per-cluster AppDeployments resolve.
+    collectorApp:
+      name: ncm-k8s-collector-0.0.13

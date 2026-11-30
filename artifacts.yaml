@@ -11,8 +11,8 @@ applications:
       - oci://<registry-url>/nkp-nutanix-product-catalog/kserve:0.19.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/leaderworkerset:0.8.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/nc-orchestrator:1.0.3
-      - oci://<registry-url>/nkp-nutanix-product-catalog/ncm-k8s-collector-operator:0.0.12
-      - oci://<registry-url>/nkp-nutanix-product-catalog/ncm-k8s-collector:0.0.9
+      - oci://<registry-url>/nkp-nutanix-product-catalog/ncm-k8s-collector-operator:0.0.13
+      - oci://<registry-url>/nkp-nutanix-product-catalog/ncm-k8s-collector:0.0.13
       - oci://<registry-url>/nkp-nutanix-product-catalog/ndk:2.0.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/ndk:2.1.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/ndk:2.3.0
@@ -92,14 +92,14 @@ applications:
       - harbor.eng.nutanix.com/nc-orchestrator/ikat-proxy:1.0.0
       - harbor.eng.nutanix.com/nc-orchestrator/nutanix-central-orchestrator:precommit-nutanix-central-orchestrator-6cd958a
   - name: ncm-k8s-collector
-    version: 0.0.9
+    version: 0.0.13
     images:
-      - oci://harbor.eng.nutanix.com/ncm-k8s/charts/nkp-otel:0.0.9
+      - oci://harbor.eng.nutanix.com/ncm-k8s/charts/nkp-otel:0.0.13
   - name: ncm-k8s-collector-operator
-    version: 0.0.12
+    version: 0.0.13
     images:
-      - oci://harbor.eng.nutanix.com/ncm-k8s/charts/ntnx-k8s-collector-operator:0.0.12
-      - harbor.eng.nutanix.com/ncm-k8s/ncm-k8s-collector-operator:aa9013d
+      - oci://harbor.eng.nutanix.com/ncm-k8s/charts/ntnx-k8s-collector-operator:0.0.13
+      - harbor.eng.nutanix.com/ncm-k8s/ncm-k8s-collector-operator:4e2aeb0
   - name: ndk
     version: 2.0.0
     images:
