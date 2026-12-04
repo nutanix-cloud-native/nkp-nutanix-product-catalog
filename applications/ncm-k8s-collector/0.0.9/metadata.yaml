@@ -5,7 +5,7 @@ description: >-
   NKP OpenTelemetry collector stack (cluster-collector Deployment + node-collector
   DaemonSet) deployed to workspace clusters and configured by the ncm-k8s-collector-operator.
 allowMultipleInstances: false
-nkpVersionSupport: ">=2.20.0"
+nkpVersionSupport: ">=2.21.0"
 type: internal
 category:
 - monitoring
@@ -16,15 +16,10 @@ certifications:
 licensing:
 - Pro
 - Ultimate
-# Soft dependency: Prometheus (kube-prometheus-stack) is a hint, not a hard
-# requirement. NKP < 2.21 reads `dependencies`; 2.21+ reads `dependsOn`.
-# requiredDependencies is left empty on purpose, because on NKP 2.19 a missing
-# or failed required dependency stops this app from deploying. NCM
-# onboarding/GitOps installs the monitoring stack first when it is available.
-dependencies:
-  - kube-prometheus-stack
 requiredDependencies: []
 dependsOn:
+  # Soft dependency on Prometheus: optional, so a missing kube-prometheus-stack
+  # does not block deploy. dependsOn needs NKP >= 2.21 (see nkpVersionSupport).
   - type: PlatformApplication
     name: kube-prometheus-stack
     optional: true
