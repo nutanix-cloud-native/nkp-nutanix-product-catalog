@@ -1,0 +1,202 @@
+schema: catalog.nkp.nutanix.com/v1/application-metadata
+displayName: Nutanix Data Services for Kubernetes
+description: Nutanix Data Services for Kubernetes
+type: nkp-catalog
+allowMultipleInstances: false
+nkpVersionSupport: ">=2.19.0 <2.21.0"
+category:
+  - application-and-data-management
+certifications:
+  - nutanix-supported
+  - airgapped
+licensing:
+  - Pro
+  - Ultimate
+dependencies:
+  - cert-manager
+scope:
+  - workspace
+icon: PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzI2MTlfMTEwMzUpIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yOS45MjE2IDI1Ljk0NTZDMzAuMDY2MSAyNS45NDU2IDMwLjE5NjUgMjYuMDA4MyAzMC4yOTEzIDI2LjEwOTJMMzkuNzk0IDM0Ljk5MTNDMzkuOTE5MSAzNS4wOTQgMzkuOTk5OSAzNS4yNTU5IDM5Ljk5OTkgMzUuNDM4MUMzOS45OTk5IDM1Ljc0ODEgMzkuNzY1OSAzNS45OTk4IDM5LjQ3NzIgMzUuOTk5OEgzMy4wMDM4QzMyLjg2MTIgMzUuOTk5OCAzMi43MzE2IDM1LjkzODIgMzIuNjM3MyAzNS44Mzg0TDI2LjM0ODggMjkuOTYxNkMyNi4yMzQzIDI5Ljg1NzggMjYuMTYyMSAyOS43MDM5IDI2LjE2MjEgMjkuNTMxMUMyNi4xNjIxIDI5LjM4NTkgMjYuMjEzNiAyOS4yNTM2IDI2LjI5NzggMjkuMTUzOUwyOS41MzQ0IDI2LjEyOTJDMjkuNjMgMjYuMDE2NiAyOS43NjgxIDI1Ljk0NTYgMjkuOTIxNiAyNS45NDU2Wk0zOS40NzcyIDEyQzM5Ljc2NTkgMTIgMzkuOTk5OSAxMi4yNTE4IDM5Ljk5OTkgMTIuNTYxN0MzOS45OTk5IDEyLjc0MzkgMzkuOTE5MSAxMi45MDU2IDM5Ljc5NCAxMy4wMDgyTDMwLjI5MTMgMjEuODkwM0MzMC4xOTY1IDIxLjk5MTUgMzAuMDY2MSAyMi4wNTQzIDI5LjkyMTYgMjIuMDU0M0MyOS43NjgxIDIyLjA1NDMgMjkuNjMgMjEuOTgzNSAyOS41MzQ0IDIxLjg3MDZMMjYuMjk3OCAxOC44NDZDMjYuMjEzNiAxOC43NDYyIDI2LjE2MjEgMTguNjEzOSAyNi4xNjIxIDE4LjQ2ODdDMjYuMTYyMSAxOC4yOTYyIDI2LjIzNDMgMTguMTQyIDI2LjM0ODggMTguMDM4NUwzMi42MzczIDEyLjE2MTFDMzIuNzMxNiAxMi4wNjE2IDMyLjg2MTIgMTIgMzMuMDAzOCAxMkgzOS40NzcyWiIgZmlsbD0iIzc4NTVGQSIvPgo8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTE1LjM1NzUgMzUuODUyM0MxNS4yNjQ1IDM1Ljk0MzUgMTUuMTQwNSAzNiAxNS4wMDQzIDM2SDguNTIyNjVDOC4yMzM5NyAzNiA4IDM1Ljc0ODIgOCAzNS40MzhDOCAzNS4yODMyIDguMDU4NDMgMzUuMTQyOSA4LjE1Mjk3IDM1LjA0MTZMMTkuNTExMSAyNC40MjkxQzE5LjYyNSAyNC4zMjYyIDE5LjY5NzIgMjQuMTcxOSAxOS42OTcyIDIzLjk5OTRDMTkuNjk3MiAyMy44MzYzIDE5LjYzMjQgMjMuNjg5OCAxOS41Mjk0IDIzLjU4NzRMOC4xODUxMSAxMi45OUM4LjA3MTcxIDEyLjg4NyA4IDEyLjczMzYgOCAxMi41NjE3QzggMTIuMjUxOCA4LjIzMzk3IDEyIDguNTIyNjUgMTJIMTUuMDA0M0MxNS4xNDEgMTIgMTUuMjY1NiAxMi4wNTYyIDE1LjM1ODUgMTIuMTQ4M0wyNy41ODYxIDIzLjU3NTdDMjcuNjk2OSAyMy42Nzg0IDI3Ljc2NjcgMjMuODI5OCAyNy43NjY3IDIzLjk5OTRDMjcuNzY2NyAyNC4xNjk0IDI3LjY5NjYgMjQuMzIxOSAyNy41ODUzIDI0LjQyNTFMMTUuMzU3NSAzNS44NTIzWiIgZmlsbD0iIzc4NTVGQSIvPgo8L2c+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzI2MTlfMTEwMzUiPgo8cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+Cg==
+overview: |-
+  # Overview
+  Nutanix Data Services for Kubernetes (NDK) simplifies and unifies the life cycle management of business-critical applications by extending enterprise data services to containerized applications.
+  ## For Information on Features
+  - [Nutanix Data Services for Kubernetes](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Data-Services-for-Kubernetes-v2_4:Nutanix-Data-Services-for-Kubernetes-v2_4)
+
+  ## Prerequisites and Configuration Guide
+  ### This application is supported only on NKP clusters backed by Nutanix Infrastructure.
+  ### Nutanix Data Services for Kubernetes 2.4 requires the following applications to be installed on the cluster:
+  - cert-manager v1.13.0 or higher
+  - csi v3.7.1 or higher (For 2 PC SyncRep csi v3.10.0 or higher is needed)
+
+  ### While enabling Nutanix Data Services for Kubernetes from UI, image pull credentials need to be provided. If the secret object already exists in ntnx-system namespace, it's reference can be provided:
+  ```
+  imageCredentials:
+    # Name of the image pull secret
+    imagePullSecretName: <name of the image pull secret>
+  ```
+  ### Or credentials can be provided with below configuration:
+  ```
+  imageCredentials:
+    # Image registry credentials
+    credentials:
+      registry: https://index.docker.io/v1/
+      username:
+      password:
+      email:
+  ```
+  ### TLS will be disabled by default. To enable TLS, please follow the section below.
+  ### For using self-signed certificates (to be issued by existing cert-manager)
+  ```
+  tls:
+    server:
+      enable: true
+      clusterName: <Name of NKP cluster>
+  ```
+  ### For using a custom issuer (a pre-existing issuer in ntnx-system namespace)
+  ```
+  tls:
+    server:
+      enable: true
+      mode: "ISSUER"
+      issuer:
+        issuerName: <issuer-name>
+      clusterName: <Name of NKP cluster>
+  ```
+  ### For using a custom Secret (a pre-existing secret in ntnx-system namespace)
+  ```
+  tls:
+    server:
+      enable: true
+      mode: "SECRET"
+      secretName: <Name of pre-existing secret>
+      clusterName: <Name of NKP cluster>
+  ```
+  ### For enabling MTLS between NDK intercom service running on source and replication kubernetes clusters, make sure that same certificate authority (CA) signs and issues certificates to NDK intercom service on primary and replication clusters.
+  To configure MTLS, the following change in configuration should be made:
+  ```
+  tls:
+    server:
+      enableMTLS: true
+      mode: "SECRET"
+      secretName: <Name of pre-existing secret>
+      clusterName: <Name of NKP cluster>
+  ```
+  ### NDK UI Configuration
+
+  The NDK UI is disabled by default. To enable the UI from the NKP Catalog, set `ui.enable` to `true`.
+
+  ### Password Configuration
+
+  The NDK UI does not use the default NKP SSO in this configuration. It authenticates against locally configured users, whose passwords must be bcrypt-hashed. Generate a hash for each user:
+
+  ```
+  htpasswd -bnBC 10 "" 'YourSecurePassword123!' | tr -d ':\n'
+
+  ```
+
+  Copy the resulting hash (for example, $2y$10$...) directly in the catalog values. Clear-text passwords must not be used.
+
+  ### Enable NDK UI with HTTPS
+
+  For production environments, expose the NDK UI through an Ingress controller with TLS termination.
+
+  Before enabling the application, create a TLS Secret in the `ntnx-system` namespace:
+
+  ```bash
+  kubectl create secret tls ndk-ui-tls \
+    --cert=<path-to-tls.crt> \
+    --key=<path-to-tls.key> \
+    -n ntnx-system
+  ```
+
+  When enabling NDK from the NKP Catalog, provide the following values:
+
+  ```yaml
+  ui:
+    enable: true
+
+  deployment:
+    ui:
+      ndkUIService:
+        type: ClusterIP
+
+  config:
+    uiConfig:
+      security:
+        publicScheme: https
+        headers:
+          hsts: false
+      secrets:
+        create: true
+        jwtSecret: ''
+        usersConfig: |
+          [
+            {
+              "id": "1",
+              "username": "admin",
+              "password": "REPLACE_WITH_ADMIN_BCRYPT_HASH",
+              "role": "ADMIN"
+            },
+            {
+              "id": "2",
+              "username": "viewer",
+              "password": "REPLACE_WITH_VIEWER_BCRYPT_HASH",
+              "role": "VIEWER"
+            }
+          ]
+      ingress:
+        enabled: true
+        host: <ndk-ui-hostname>
+        className: <ingress-class>
+        tls:
+          mode: SECRET
+          secretName: ndk-ui-tls
+
+  ```
+
+  Note: The NDK UI uses two role names: ADMIN and VIEWER. The ADMIN role provides full create, read, update, and delete access on NDK custom resources. The VIEWER role provides read-only access.
+
+  Replace the following placeholders:
+
+  * `<ndk-ui-hostname>` with the DNS name used to access the UI.
+  * `<ingress-class>` with the Ingress class, for example `nginx`. `kommander-traefik` can be used if present.
+  * `REPLACE_WITH_*_BCRYPT_HASH` with the hashes generated using `htpasswd`.
+
+  The DNS hostname must resolve to the external IP address of the Ingress controller.
+
+  ### Supported TLS Modes
+
+  * `SECRET`: Uses a pre-created Kubernetes TLS Secret. Cert-manager is not required.
+  * `ISSUER`: Uses an existing cert-manager `Issuer` or `ClusterIssuer`.
+  * `SELF_SIGNED`: Uses cert-manager to create a self-signed certificate. This is suitable for testing only and causes a browser certificate warning.
+
+  For `ISSUER` mode, replace the TLS configuration with:
+
+  ```yaml
+  tls:
+    mode: ISSUER
+    issuer:
+      name: <issuer-name>
+      kind: ClusterIssuer
+
+  ```
+
+  For `SELF_SIGNED` mode, use:
+
+  ```yaml
+  tls:
+    mode: SELF_SIGNED
+
+  ```
+
+  Cert-manager must be installed for `ISSUER` and `SELF_SIGNED` modes.
+
+  Access the UI using:
+
+  ```text
+  https://<ndk-ui-hostname>
+
+  ```
+
+  Use the original password chosen before generating the bcrypt hash to log in. Do not use the bcrypt hash itself as the login password.
