@@ -10,7 +10,9 @@ applications:
       - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway:1.6.3
       - oci://<registry-url>/nkp-nutanix-product-catalog/kserve:0.15.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/kserve:0.19.0
+      - oci://<registry-url>/nkp-nutanix-product-catalog/kserve:0.21.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/leaderworkerset:0.8.0
+      - oci://<registry-url>/nkp-nutanix-product-catalog/leaderworkerset:1.1.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/nc-orchestrator:1.0.3
       - oci://<registry-url>/nkp-nutanix-product-catalog/ncm-k8s-collector-operator:0.0.12
       - oci://<registry-url>/nkp-nutanix-product-catalog/ncm-k8s-collector:0.0.9
@@ -25,6 +27,7 @@ applications:
       - oci://<registry-url>/nkp-nutanix-product-catalog/nutanix-ai:2.8.1
       - oci://<registry-url>/nkp-nutanix-product-catalog/opentelemetry-operator:0.102.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/opentelemetry-operator:0.114.1
+      - oci://<registry-url>/nkp-nutanix-product-catalog/opentelemetry-operator:0.131.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/opentelemetry-operator:0.93.0
   - name: envoy-gateway
     version: 1.10.0
@@ -87,11 +90,26 @@ applications:
       - docker.io/kserve/kserve-controller:v0.19.0
       - docker.io/kserve/llmisvc-controller:v0.19.0
       - quay.io/brancz/kube-rbac-proxy:v0.18.0
+  - name: kserve
+    version: 0.21.0
+    images:
+      - oci://ghcr.io/kserve/charts/kserve-crd:v0.21.0
+      - oci://ghcr.io/kserve/charts/kserve-llmisvc-crd:v0.21.0
+      - oci://ghcr.io/kserve/charts/kserve-llmisvc-resources:v0.21.0
+      - oci://ghcr.io/kserve/charts/kserve-resources:v0.21.0
+      - docker.io/kserve/kserve-controller:v0.21.0
+      - docker.io/kserve/llmisvc-controller:v0.21.0
+      - quay.io/brancz/kube-rbac-proxy:v0.18.0
   - name: leaderworkerset
     version: 0.8.0
     images:
       - oci://registry.k8s.io/lws/charts/lws:0.8.0
       - registry.k8s.io/lws/lws:v0.8.0
+  - name: leaderworkerset
+    version: 1.1.0
+    images:
+      - oci://registry.k8s.io/lws/charts/lws:1.1.0
+      - registry.k8s.io/lws/lws:v1.1.0
   - name: nc-orchestrator
     version: 1.0.3
     images:
@@ -337,6 +355,12 @@ applications:
       - oci://ghcr.io/open-telemetry/opentelemetry-helm-charts/opentelemetry-operator:0.114.1
       - docker.io/nutanix/nai-opentelemetry-collector-contrib:0.152.0
       - ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.152.0
+  - name: opentelemetry-operator
+    version: 0.131.0
+    images:
+      - oci://ghcr.io/open-telemetry/opentelemetry-helm-charts/opentelemetry-operator:0.131.0
+      - docker.io/nutanix/nai-opentelemetry-collector-contrib:0.165.0
+      - ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.165.0
   - name: opentelemetry-operator
     version: 0.93.0
     images:
