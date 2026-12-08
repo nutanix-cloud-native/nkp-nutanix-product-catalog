@@ -1,2 +1,0 @@
-docker.io/envoyproxy/envoy:distroless-v1.40.2
-docker.io/envoyproxy/ratelimit:5ae0682e
