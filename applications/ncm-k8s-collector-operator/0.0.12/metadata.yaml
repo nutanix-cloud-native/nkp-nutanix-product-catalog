@@ -3,7 +3,7 @@ schema: catalog.nkp.nutanix.com/v1/application-metadata
 displayName: NCM k8s Collector Operator
 description: Unified Multi-Cluster Telemetry Operator. Reconciles telemetry.platform/v1 TelemetryIntent custom resources into merged OpenTelemetry Collector configs and deploys a single set of collectors per managed k8s cluster.
 allowMultipleInstances: false
-nkpVersionSupport: ">=2.20.0"
+nkpVersionSupport: ">=2.21.0"
 type: internal
 category:
 - observability
@@ -13,6 +13,13 @@ certifications:
 licensing:
 - Pro
 - Ultimate
+requiredDependencies: []
+dependsOn:
+  # Soft dependency on Prometheus: optional, so a missing kube-prometheus-stack
+  # does not block deploy. dependsOn needs NKP >= 2.21 (see nkpVersionSupport).
+  - type: PlatformApplication
+    name: kube-prometheus-stack
+    optional: true
 scope:
 - workspace
 icon: ""
