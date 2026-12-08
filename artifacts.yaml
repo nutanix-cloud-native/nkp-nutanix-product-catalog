@@ -5,7 +5,6 @@ applications:
       - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway-nai:1.7.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway-nai:1.8.1
       - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway-nai:1.8.2
-      - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway:1.10.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway:1.5.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway:1.6.3
       - oci://<registry-url>/nkp-nutanix-product-catalog/kserve:0.15.0
@@ -29,13 +28,6 @@ applications:
       - oci://<registry-url>/nkp-nutanix-product-catalog/opentelemetry-operator:0.114.1
       - oci://<registry-url>/nkp-nutanix-product-catalog/opentelemetry-operator:0.131.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/opentelemetry-operator:0.93.0
-  - name: envoy-gateway
-    version: 1.10.0
-    images:
-      - oci://docker.io/envoyproxy/gateway-helm:v1.10.0
-      - docker.io/envoyproxy/envoy:distroless-v1.40.2
-      - docker.io/envoyproxy/gateway:v1.10.0
-      - docker.io/envoyproxy/ratelimit:5ae0682e
   - name: envoy-gateway
     version: 1.5.0
     images:
@@ -125,7 +117,7 @@ applications:
     version: 0.0.12
     images:
       - oci://harbor.eng.nutanix.com/ncm-k8s/charts/ntnx-k8s-collector-operator:0.0.12
-      - harbor.eng.nutanix.com/ncm-k8s/ncm-k8s-collector-operator:aa9013d
+      - harbor.eng.nutanix.com/ncm-k8s/ncm-k8s-collector-operator:4e2aeb0
   - name: ndk
     version: 2.0.0
     images:
@@ -359,7 +351,6 @@ applications:
     version: 0.131.0
     images:
       - oci://ghcr.io/open-telemetry/opentelemetry-helm-charts/opentelemetry-operator:0.131.0
-      - docker.io/nutanix/nai-opentelemetry-collector-contrib:0.165.0
       - ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.165.0
   - name: opentelemetry-operator
     version: 0.93.0
