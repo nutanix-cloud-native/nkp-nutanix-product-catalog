@@ -1,5 +1,11 @@
 schema: catalog.nkp.nutanix.com/v1/catalog-release-spec
 releases:
+  - tagName: "2.21-dev"
+    fileName: nkp-nutanix-product-catalog-2.21-dev.tar
+    collectionAnnotations:
+      org.opencontainers.image.source: https://github.com/nutanix-cloud-native/nkp-nutanix-product-catalog
+    constraints:
+      nkpVersion: "2.21"
   - tagName: "2.20-dev"
     fileName: nkp-nutanix-product-catalog-2.20-dev.tar
     collectionAnnotations:
