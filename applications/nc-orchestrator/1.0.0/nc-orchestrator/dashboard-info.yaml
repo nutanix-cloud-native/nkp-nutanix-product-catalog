@@ -1,0 +1,13 @@
+# NKP Enabled Applications "Dashboard" button (same shape as grafana-app-dashboard-info).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nc-orchestrator-app-dashboard-info
+  namespace: ${releaseNamespace}
+  labels:
+    kommander.d2iq.io/application: nc-orchestrator
+data:
+  dashboardLink: /dm/index.html
+  docsLink: https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Central
+  name: Nutanix Central Connection
+  version: "1.0.0"
