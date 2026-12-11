@@ -132,7 +132,7 @@ applications:
   - name: ndk
     version: 2.4.0
     images:
-      - oci://ghcr.io/mesosphere/charts/ndk:2.4.0
+      - oci://ghcr.io/nutanix-cloud-native/nkp-nutanix-product-catalog/charts/ndk:2.4.0
       - docker.io/nutanix/kube-rbac-proxy:v0.23.0
       - docker.io/nutanix/kubectl:1.37.1
       - docker.io/nutanix/ndk-infra-manager:2.4.0
