@@ -26,7 +26,14 @@ spec:
     remediation:
       retries: 30
   interval: 15s
-  targetNamespace: ${releaseNamespace}
+  # Dedicated namespace (same pattern as NDK -> ntnx-system and NAI -> nai-system)
+  # rather than the workspace/kommander namespace. The HelmRelease object and its
+  # Helm storage stay in ${releaseNamespace}. releaseName is pinned because
+  # Flux's default name is "<targetNamespace>-<name>". When upgrading from the old
+  # layout, Flux sees that the release target changed, uninstalls the release
+  # from the old namespace and installs it fresh here.
+  releaseName: ncm-k8s-collector
+  targetNamespace: ncm-k8s-collector
   valuesFrom:
     - kind: ConfigMap
       name: ${releaseName}-${appVersion}-nkp-defaults
