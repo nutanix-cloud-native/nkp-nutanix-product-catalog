@@ -10,7 +10,7 @@ spec:
   interval: 24h
   url: "oci://repos.ntnxdpro.com/ai-nai-core/nai-core"
   ref:
-    tag: 2.9.0-dev11
+    tag: 2.9.0-rc2
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
@@ -22,28 +22,31 @@ metadata:
   namespace: ${workspaceNamespace}
 spec:
   dependsOn:
-    - name: kube-prometheus-stack
-      namespace: ${workspaceNamespace}
-    - name: nvidia-gpu-operator
-      namespace: ${workspaceNamespace}
-    - name: kserve
-      namespace: ${workspaceNamespace}
-    - name: kserve-crd
-      namespace: ${workspaceNamespace}
-    - name: kserve-llmisvc-crd
-      namespace: ${workspaceNamespace}
-    - name: kserve-llmisvc-resources
-      namespace: ${workspaceNamespace}
-    - name: lws
+    - name: nutanix-ai-operators
       namespace: ${workspaceNamespace}
     - name: envoy-gateway-nai
       namespace: ${workspaceNamespace}
     - name: opentelemetry-operator
       namespace: ${workspaceNamespace}
-    - name: kai-scheduler
+    - name: kube-prometheus-stack
       namespace: ${workspaceNamespace}
-    - name: nutanix-ai-operators
+    - name: cloudnative-pg
       namespace: ${workspaceNamespace}
+    # Gateway only deployment does not require below HRs
+    # - name: nvidia-gpu-operator
+    #   namespace: ${workspaceNamespace}
+    # - name: kserve
+    #   namespace: ${workspaceNamespace}
+    # - name: kserve-crd
+    #   namespace: ${workspaceNamespace}
+    # - name: kserve-llmisvc-crd
+    #   namespace: ${workspaceNamespace}
+    # - name: kserve-llmisvc-resources
+    #   namespace: ${workspaceNamespace}
+    # - name: lws
+    #   namespace: ${workspaceNamespace}
+    # - name: kai-scheduler
+    #   namespace: ${workspaceNamespace}
   chartRef:
     kind: OCIRepository
     name: ${releaseName}-${appVersion}-chart

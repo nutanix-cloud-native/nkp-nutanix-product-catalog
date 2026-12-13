@@ -18,39 +18,35 @@ licensing:
 dependencies:
   - cert-manager
 requiredDependencies:
-  - kube-prometheus-stack
-  - nvidia-gpu-operator
-  - opentelemetry-operator
-  - kserve
   - envoy-gateway-nai
-  - leaderworkerset
   - cloudnative-pg
-  - kai-scheduler
+  - kube-prometheus-stack
+  - opentelemetry-operator
 dependsOn:
   - type: Application
     name: kube-prometheus-stack
     optional: false
   - type: Application
     name: nvidia-gpu-operator
-    optional: false
+    optional: true
   - type: Application
     name: opentelemetry-operator
     optional: false
   - type: Application
     name: kserve
-    optional: false
+    optional: true
   - type: Application
     name: envoy-gateway-nai
     optional: false
   - type: Application
     name: leaderworkerset
-    optional: false
+    optional: true
   - type: Application
     name: cloudnative-pg
     optional: false
   - type: Application
     name: kai-scheduler
-    optional: false
+    optional: true
   - type: Application
     name: cert-manager
     optional: true
