@@ -26,13 +26,9 @@ spec:
     remediation:
       retries: 30
   interval: 15s
-  # Must stay in the workspace namespace (kommander on the management cluster).
-  # The operator only watches TelemetryIntents in its own namespace
-  # (POD_NAMESPACE), and ncm-otlp-dpm-agent writes the TI to kommander. In a
-  # dedicated namespace the operator never sees the TI and publishes nothing.
-  # Changing the target namespace also makes Flux uninstall the release, and
-  # the chart's post-delete hook then deletes every collector AppDeployment.
-  # The collector app (ncm-k8s-collector) still has its own namespace.
+  # Keep in the workspace namespace: the operator only reconciles TelemetryIntents
+  # in its own namespace, and ncm-otlp-dpm-agent writes them to kommander. Moving
+  # it uninstalls the release, deleting all collector AppDeployments.
   targetNamespace: ${releaseNamespace}
   valuesFrom:
     - kind: ConfigMap
