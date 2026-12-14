@@ -2,6 +2,7 @@ applications:
   - name: ""
     version: ""
     images:
+      - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway-nai:1.10.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway-nai:1.7.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway-nai:1.8.1
       - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway-nai:1.8.2
@@ -9,6 +10,7 @@ applications:
       - oci://<registry-url>/nkp-nutanix-product-catalog/envoy-gateway:1.6.3
       - oci://<registry-url>/nkp-nutanix-product-catalog/kserve:0.15.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/kserve:0.19.0
+      - oci://<registry-url>/nkp-nutanix-product-catalog/leaderworkerset:0.10.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/leaderworkerset:0.8.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/nc-orchestrator:1.0.3
       - oci://<registry-url>/nkp-nutanix-product-catalog/ncm-k8s-collector-operator:0.0.12
@@ -22,6 +24,7 @@ applications:
       - oci://<registry-url>/nkp-nutanix-product-catalog/nutanix-ai:2.7.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/nutanix-ai:2.8.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/nutanix-ai:2.8.1
+      - oci://<registry-url>/nkp-nutanix-product-catalog/nutanix-ai:2.9.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/opentelemetry-operator:0.102.0
       - oci://<registry-url>/nkp-nutanix-product-catalog/opentelemetry-operator:0.114.1
       - oci://<registry-url>/nkp-nutanix-product-catalog/opentelemetry-operator:0.93.0
@@ -38,6 +41,11 @@ applications:
       - docker.io/nutanix/nai-envoy:distroless-v1.36.4
       - docker.io/nutanix/nai-gateway:v1.6.3
       - docker.io/nutanix/nai-ratelimit:99d85510
+  - name: envoy-gateway-nai
+    version: 1.10.0
+    images:
+      - oci://docker.io/envoyproxy/gateway-helm:v1.10.0
+      - docker.io/envoyproxy/gateway:v1.10.0
   - name: envoy-gateway-nai
     version: 1.7.0
     images:
@@ -79,6 +87,11 @@ applications:
       - docker.io/kserve/kserve-controller:v0.19.0
       - docker.io/kserve/llmisvc-controller:v0.19.0
       - quay.io/brancz/kube-rbac-proxy:v0.18.0
+  - name: leaderworkerset
+    version: 0.10.0
+    images:
+      - oci://registry.k8s.io/lws/charts/lws:0.10.0
+      - registry.k8s.io/lws/lws:v0.10.0
   - name: leaderworkerset
     version: 0.8.0
     images:
@@ -314,6 +327,53 @@ applications:
       - docker.io/nutanix/nai-vllm:v0.10.2-gpu
       - docker.io/nutanix/nai-vllm:v0.26.0
       - docker.io/nutanix/nai-vllm:v0.26.0-gpu
+  - name: nutanix-ai
+    version: 2.9.0
+    images:
+      - oci://ghcr.io/nutanix-cloud-native/nkp-nutanix-product-catalog/charts/nai-core:2.9.0
+      - oci://ghcr.io/nutanix-cloud-native/nkp-nutanix-product-catalog/charts/nai-operators:2.9.0
+      - docker.io/envoyproxy/ratelimit:20f81739
+      - docker.io/mesosphere/kubectl:v1.36.2-alpine
+      - docker.io/nutanix/nai-agent-app:v2.9.0
+      - docker.io/nutanix/nai-ai-gateway-controller:v1.3.0
+      - docker.io/nutanix/nai-ai-gateway-extproc:v1.3.0
+      - docker.io/nutanix/nai-api:v2.9.0
+      - docker.io/nutanix/nai-clickhouse-keeper:26.3.62.3
+      - docker.io/nutanix/nai-clickhouse-metrics-exporter:0.27.4
+      - docker.io/nutanix/nai-clickhouse-operator:0.27.4
+      - docker.io/nutanix/nai-clickhouse-schemas:2.2.5
+      - docker.io/nutanix/nai-clickhouse-server:26.3.62.3
+      - docker.io/nutanix/nai-clickhouse-udf:v2.9.0
+      - docker.io/nutanix/nai-envoy:distroless-dev-aebeb18665d2072c2e0de155b008a23460cd7dab
+      - docker.io/nutanix/nai-epp-inference-scheduler:v0.10.0
+      - docker.io/nutanix/nai-finetuning:v2.9.0
+      - docker.io/nutanix/nai-go-processor:v2.9.0
+      - docker.io/nutanix/nai-iam-bootstrap:v2.9.0
+      - docker.io/nutanix/nai-iam-proxy-control-plane:v2.9.0
+      - docker.io/nutanix/nai-iam-proxy:v2.9.0
+      - docker.io/nutanix/nai-iam-themis:v2.9.0
+      - docker.io/nutanix/nai-iam-ui:v2.9.0
+      - docker.io/nutanix/nai-iam-user-authn:v2.9.0
+      - docker.io/nutanix/nai-iep-operator:v2.9.0
+      - docker.io/nutanix/nai-inference-ui:v2.9.0
+      - docker.io/nutanix/nai-jobs:v2.9.0
+      - docker.io/nutanix/nai-kserve-custom-model-server:v2.9.0
+      - docker.io/nutanix/nai-labs-semantic-router:v2.9.0
+      - docker.io/nutanix/nai-oauth2-proxy:v7.15.6
+      - docker.io/nutanix/nai-opentelemetry-collector-contrib:0.152.0
+      - docker.io/nutanix/nai-postgresql:17.12-standard-trixie
+      - docker.io/nutanix/nai-python-processor:v2.9.0
+      - docker.io/nutanix/nai-rag-app:v2.9.0
+      - docker.io/nutanix/nai-ratelimit:20f81739
+      - docker.io/nutanix/nai-restricted-jobs:v2.9.0
+      - docker.io/nutanix/nai-target-allocator:0.152.0
+      - docker.io/nutanix/nai-valkey:9.1.4-alpine3.24
+      - docker.io/nutanix/nai-vllm:v0.10.2-gpu
+      - docker.io/nutanix/nai-vllm:v0.26.0
+      - docker.io/nutanix/nai-vllm:v0.26.0-gpu
+      - docker.io/nutanix/nai-vllm:v0.33.0
+      - docker.io/nutanix/nai-vllm:v0.33.0-bnb
+      - docker.io/nutanix/nai-vllm:v0.33.0-gpu
   - name: opentelemetry-operator
     version: 0.102.0
     images:

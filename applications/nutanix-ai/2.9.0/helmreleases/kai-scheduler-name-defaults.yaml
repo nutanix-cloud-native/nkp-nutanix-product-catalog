@@ -1,0 +1,14 @@
+# Default scheduler.kai.name to empty so NAI does not require kai-scheduler.
+# Users can override this via ${releaseName}-config-overrides or
+# ${releaseName}-cluster-overrides (for example, name: kai-scheduler).
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${releaseName}-${appVersion}-kai-scheduler-name-defaults
+  namespace: ${workspaceNamespace}
+data:
+  values.yaml: |-
+    scheduler:
+      kai:
+        name: ""
