@@ -26,14 +26,14 @@ spec:
     remediation:
       retries: 30
   interval: 15s
-  # Dedicated namespace (same pattern as NDK -> ntnx-system and NAI -> nai-system)
-  # rather than the workspace/kommander namespace. The HelmRelease object and its
-  # Helm storage stay in ${releaseNamespace}. releaseName is pinned because
-  # Flux's default name is "<targetNamespace>-<name>". When upgrading from the old
-  # layout, Flux sees that the release target changed, uninstalls the release
-  # from the old namespace and installs it fresh here.
-  releaseName: ncm-k8s-collector-operator
-  targetNamespace: ncm-k8s-collector-operator
+  # Must stay in the workspace namespace (kommander on the management cluster).
+  # The operator only watches TelemetryIntents in its own namespace
+  # (POD_NAMESPACE), and ncm-otlp-dpm-agent writes the TI to kommander. In a
+  # dedicated namespace the operator never sees the TI and publishes nothing.
+  # Changing the target namespace also makes Flux uninstall the release, and
+  # the chart's post-delete hook then deletes every collector AppDeployment.
+  # The collector app (ncm-k8s-collector) still has its own namespace.
+  targetNamespace: ${releaseNamespace}
   valuesFrom:
     - kind: ConfigMap
       name: ${releaseName}-${appVersion}-nkp-defaults
