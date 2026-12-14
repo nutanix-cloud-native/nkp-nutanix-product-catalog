@@ -70,6 +70,7 @@ data:
               port: 1063
         rateLimit:
           failClosed: true
+          timeout: 200ms
           backend:
             type: "Redis"
             redis:

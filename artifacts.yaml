@@ -330,8 +330,8 @@ applications:
   - name: nutanix-ai
     version: 2.9.0
     images:
-      - oci://repos.ntnxdpro.com/ai-nai-core/nai-core:2.9.0
-      - oci://repos.ntnxdpro.com/ai-nai-core/nai-operators:2.9.0
+      - oci://ghcr.io/nutanix-cloud-native/nkp-nutanix-product-catalog/charts/nai-core:2.9.0
+      - oci://ghcr.io/nutanix-cloud-native/nkp-nutanix-product-catalog/charts/nai-operators:2.9.0
       - docker.io/envoyproxy/ratelimit:20f81739
       - docker.io/mesosphere/kubectl:v1.36.2-alpine
       - docker.io/nutanix/nai-agent-app:v2.9.0

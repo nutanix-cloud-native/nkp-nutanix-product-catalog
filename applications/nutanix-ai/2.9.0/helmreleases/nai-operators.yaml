@@ -6,7 +6,7 @@ metadata:
   namespace: ${workspaceNamespace}
 spec:
   interval: 24h
-  url: "oci://repos.ntnxdpro.com/ai-nai-core/nai-operators"
+  url: "oci://ghcr.io/nutanix-cloud-native/nkp-nutanix-product-catalog/charts/nai-operators"
   ref:
     tag: 2.9.0
   layerSelector:
