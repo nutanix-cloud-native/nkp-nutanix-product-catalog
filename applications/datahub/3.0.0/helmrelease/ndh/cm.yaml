@@ -8,7 +8,7 @@ data:
       clusterDomain: cluster.local
     ndh-api-pc:
       imagePullSecrets:
-      - name: ndh-iep-secret
+      - name: datahub-artifactory-pull
       certs:
         enabled: true
         issuerRef:
@@ -17,9 +17,15 @@ data:
       env:
         # SMSP value that needs to be empty, as it does not exist on NKP.
         smsp_lb_ip: ""
+      lbAddressFromGateway:
+        enabled: true
+      sslCertificate:
+        # The MSP platform certificate lives in ntnx-ikat-platform, which does not exist on NKP.
+        # The chart grants read access to it there, so point it at ndh-core instead.
+        platformSecretNamespace: ndh-core
     ndh-api:
       imagePullSecrets:
-      - name: ndh-iep-secret
+      - name: datahub-artifactory-pull
       certs:
         enabled: true
         issuerRef:
@@ -27,7 +33,7 @@ data:
           name: kommander-ca
     ndh-dion:
       imagePullSecrets:
-      - name: ndh-iep-secret
+      - name: datahub-artifactory-pull
       certs:
         enabled: true
         issuerRef:
@@ -36,7 +42,7 @@ data:
         secretName: ndh-shared-service-cert
     ndh-iam:
       imagePullSecrets:
-      - name: ndh-iep-secret
+      - name: datahub-artifactory-pull
       # Use fully-qualified Service DNS for in-cluster dialing while retaining
       # the bare Service name as the TLS server name.
       fqdnServiceNames: true
@@ -51,7 +57,7 @@ data:
           name: kommander-ca
     ndh-permission-management:
       imagePullSecrets:
-      - name: ndh-iep-secret
+      - name: datahub-artifactory-pull
       certs:
         enabled: true
         issuerRef:
@@ -59,7 +65,7 @@ data:
           name: kommander-ca
     ndh-ui:
       imagePullSecrets:
-      - name: ndh-iep-secret
+      - name: datahub-artifactory-pull
       certs:
         enabled: true
         issuerRef:
@@ -92,7 +98,7 @@ data:
           repository: envoy-proxy-envoy
           tag: distroless-v1.35.0
         imagePullSecrets:
-        - name: ndh-iep-secret
+        - name: datahub-artifactory-pull
       ikatSnapshotTrigger:
         enabled: false
       certs:
@@ -120,7 +126,7 @@ data:
         caSecretName: msp-cert-iam-proxy
     oauth2-proxy:
       imagePullSecrets:
-      - name: ndh-iep-secret
+      - name: datahub-artifactory-pull
     qdrant:
       sizingProfiles:
         kLargeCluster:
@@ -138,7 +144,7 @@ data:
     ndh-ray-etl:
       # Redirecting the image to Artifactory.
       imagePullSecrets:
-      - name: ndh-iep-secret
+      - name: datahub-artifactory-pull
       image:
         localRepository: artifactory.dyn.ntnxdpro.com/canaveral-legacy-docker/nutanix-core/data-lens-onprem-dev/ndh-ray-etl
       # Setting the storage class to Nutanix Volume.

@@ -1,25 +1,37 @@
+# The dl-base chart. 'dlChartRepo' and 'dlVersion' come from the optional 'dl-build-version'
+# ConfigMap; without it, the defaults after ':=' are used.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: ${releaseName}-dl-base-chart
+  namespace: ${releaseNamespace}
+  annotations:
+    # Keep the chart source available until the pre-delete hook has
+    # uninstalled the dependent HelmReleases.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  # How often Flux checks the registry for a new digest of the tag.
+  interval: 10m
+  url: "${dlChartRepo:=oci://ghcr.io/svc-datalens-ops/nkp-nutanix-product-catalog/charts}/dl-base"
+  ref:
+    tag: "${dlVersion:=0.0.3-opt.41550}"
+  layerSelector:
+    mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+    operation: copy
+---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
-# Gives the NKP instance name '${releaseName}' to the HelmRelease and stores it in the namespace ${releaseNamespace}.
+# Named after the application, like every NKP catalog app's main HelmRelease. Kommander renames it
+# to the NKP instance name '${releaseName}' and attaches the '${releaseName}-config-overrides'
+# ConfigMap (the values entered in NKP's UI) to its 'valuesFrom'.
 metadata:
-  name: ${releaseName}
+  name: datahub
   namespace: ${releaseNamespace}
 spec:
-  chart:
-    spec:
-      # The name of the chart that needs to be installed.
-      chart: dl-base
-      # How often Flux checks the HelmRepository for a new copy of the chart.
-      interval: 10m
-      # The source of the chart is a HelmRepository in the namespace ${releaseNamespace}
-      # of the provided name ${releaseName}-charts.
-      sourceRef:
-        kind: HelmRepository
-        name: ${releaseName}-charts
-        namespace: ${releaseNamespace}
-      # The version of the chart that needs to be installed. 'dlVersion' comes from the optional
-      # 'dl-build-version' ConfigMap; without it, the default after ':=' is used.
-      version: "${dlVersion:=3.0.0-release.999}"
+  chartRef:
+    kind: OCIRepository
+    name: ${releaseName}-dl-base-chart
+    namespace: ${releaseNamespace}
   install:
     # Creates the target namespace, if it does not exist yet.
     createNamespace: true
@@ -39,18 +51,17 @@ spec:
   upgrade:
     # Existing CRDs are not changed automatically during upgrades.
     crds: Skip
-    # If the upgrade fails, Flux rolls back to the last working release and tries again, up to 30 times.
+    # A failed upgrade is retried in place instead of being rolled back first.
+    strategy:
+      name: RetryOnFailure
     remediation:
       retries: 30
+  # Leaves room for the pre-delete cleanup hook to finish.
+  uninstall:
+    timeout: 15m
   # Reads the values from the ConfigMap '${releaseName}-config-defaults' in the namespace ${releaseNamespace},
   # which is actually the cm.yaml file from the same folder.
   valuesFrom:
   - kind: ConfigMap
     name: ${releaseName}-config-defaults
-  # The 'dl-mspdeployedparams' values entered in NKP's UI. NKP creates this ConfigMap outside the
-  # catalog bundle, so the catalog builder requires the reference to be optional; the
-  # the base chart fails with a clear message when the values are missing.
-  - kind: ConfigMap
-    name: ${releaseName}-config-overrides
-    optional: true
 ---
