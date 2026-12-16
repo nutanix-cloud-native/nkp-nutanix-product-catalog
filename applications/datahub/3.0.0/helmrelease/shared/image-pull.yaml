@@ -1,0 +1,22 @@
+# All images are hosted on the private registry artifactory.dyn.ntnxdpro.com, which needs credentials.
+# The Data Lens and NDH charts take 'imagePullSecrets' in their values, but the upstream zookeeper
+# and cpaas-nats-entities charts do not. Kubernetes adds a service account's pull secrets to every
+# pod that runs under it and does not set a pull secret of its own, so the 'default' service
+# account of each namespace carries them.
+# prerequisite.sh creates the 'datahub-artifactory-pull' Secret in data-lens and ndh-core.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+  namespace: data-lens
+imagePullSecrets:
+- name: datahub-artifactory-pull
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+  namespace: ndh-core
+imagePullSecrets:
+- name: datahub-artifactory-pull
+---
