@@ -27,7 +27,7 @@ overview: |-
   ### This application is supported only on NKP clusters backed by Nutanix Infrastructure.
   ### Nutanix Data Services for Kubernetes 2.4 requires the following applications to be installed on the cluster:
   - cert-manager v1.13.0 or higher
-  - csi v3.7.1 or higher (For 2 PC SyncRep csi v3.10.0 or higher is needed)
+  - csi v3.7.1 or higher (For 2 PC SyncRep feature csi v3.10.0 or higher is needed)
 
   ### While enabling Nutanix Data Services for Kubernetes from UI, image pull credentials need to be provided. If the secret object already exists in ntnx-system namespace, it's reference can be provided:
   ```
