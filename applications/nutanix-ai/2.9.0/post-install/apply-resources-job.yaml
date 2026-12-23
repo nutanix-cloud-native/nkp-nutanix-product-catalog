@@ -3,6 +3,10 @@ kind: Job
 metadata:
   name: nai-apply-resources-${appVersion}
   namespace: ${workspaceNamespace}
+  annotations:
+    # This job is idempotent and can be re-run safely.
+    # This was added to workaround https://github.com/nutanix-cloud-native/nkp-nutanix-product-catalog/pull/171 and can be reverted safely when min supported NKP version is 2.21+
+    kustomize.toolkit.fluxcd.io/force: enabled
 spec:
   backoffLimit: 5
   ttlSecondsAfterFinished: null
@@ -66,7 +70,7 @@ spec:
                     RETRY_COUNT=$((RETRY_COUNT + 1))
                     if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
                       echo "⚠️ Failed to apply $RESOURCE_NAME."
-                      echo "   Retrying in ${RETRY_DELAY} seconds..."
+                      echo "   Retrying in $RETRY_DELAY seconds..."
                       echo ""
                       sleep $RETRY_DELAY
                     fi
