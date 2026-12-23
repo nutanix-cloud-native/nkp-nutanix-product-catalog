@@ -6,9 +6,10 @@ releases:
       org.opencontainers.image.source: https://github.com/nutanix-cloud-native/nkp-nutanix-product-catalog
     includeApplicationImages: true
     baseRegistry: ghcr.io/nutanix-cloud-native
-    constraints:
-      nkpVersion: "2.21"
-    applications: []
+    # This is a workaround to avoid empty lists or to avoid including all applications using constraints
+    applications:
+      - name: leaderworkerset
+        version: "0.10.0"
   - tagName: "2.20"
     fileName: nkp-nutanix-product-catalog-image-bundle-2.20.tar
     collectionAnnotations:
