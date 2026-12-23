@@ -27,7 +27,7 @@ jobs:
   publish-oci-artifacts:
     name: Publish OCI Artifacts
     runs-on:
-      - self-hosted-nutanix-medium
+      - self-hosted-nutanix-large
     permissions:
       contents: read
       packages: write
@@ -63,7 +63,8 @@ jobs:
   publish-bundles:
     name: Publish Bundles
     runs-on:
-      - self-hosted-nutanix-medium
+      # Large work disk (~120Gi) needed for full airgap image bundles (ENOSPC on medium).
+      - self-hosted-nutanix-large
     permissions:
       contents: read
       id-token: write
