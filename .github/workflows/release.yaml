@@ -27,13 +27,13 @@ jobs:
   publish-oci-artifacts:
     name: Publish OCI Artifacts
     runs-on:
-      - self-hosted-nutanix-large
+      - self-hosted-nutanix-medium
     permissions:
       contents: read
       packages: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Install NIX
         uses: cachix/install-nix-action@v31
@@ -63,13 +63,13 @@ jobs:
   publish-bundles:
     name: Publish Bundles
     runs-on:
-      - self-hosted-nutanix-large
+      - self-hosted-nutanix-medium
     permissions:
       contents: read
       id-token: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Install NIX
         uses: cachix/install-nix-action@v31
@@ -88,7 +88,7 @@ jobs:
           password: ${{ secrets.NUTANIX_DOCKERHUB_PASSWORD }}
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::139475575661:role/nkp-nutanix-product-catalog
           aws-region: us-west-2
@@ -179,7 +179,7 @@ jobs:
 
       - name: Upload Summary
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: bundle-summary
           path: ./bundles/summary.html
