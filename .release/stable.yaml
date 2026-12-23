@@ -4,9 +4,10 @@ releases:
     fileName: stable-nkp-nutanix-product-catalog-2.21.tar
     collectionAnnotations:
       org.opencontainers.image.source: https://github.com/nutanix-cloud-native/nkp-nutanix-product-catalog
-    constraints:
-      nkpVersion: "2.21"
-    applications: []
+    # This is a workaround to avoid empty lists or to avoid including all applications using constraints
+    applications:
+      - name: leaderworkerset
+        version: "0.10.0"
   - tagName: 2.20
     fileName: stable-nkp-nutanix-product-catalog-2.20.tar
     collectionAnnotations:
