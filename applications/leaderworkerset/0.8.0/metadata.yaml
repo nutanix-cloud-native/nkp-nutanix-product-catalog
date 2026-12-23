@@ -3,7 +3,7 @@ displayName: LeaderWorkerSet
 description: Kubernetes LeaderWorkerSet (LWS) operator for multi-node leader/worker workloads.
 type: nkp-catalog
 allowMultipleInstances: false
-nkpVersionSupport: ">=2.18.0"
+nkpVersionSupport: ">=2.18.0 <2.20.0"
 category:
   - inferencing-and-serving
 appScreens:
