@@ -8,11 +8,13 @@ releases:
     baseRegistry: ghcr.io/nutanix-cloud-native
     constraints:
       nkpVersion: "2.21"
+    applications: []
   - tagName: "2.20"
     fileName: nkp-nutanix-product-catalog-image-bundle-2.20.tar
     collectionAnnotations:
       org.opencontainers.image.source: https://github.com/nutanix-cloud-native/nkp-nutanix-product-catalog
     includeApplicationImages: true
     baseRegistry: ghcr.io/nutanix-cloud-native
-    constraints:
-      nkpVersion: "2.20"
+    applications:
+      - name: ndk
+        version: "2.4.0"
