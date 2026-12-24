@@ -60,13 +60,65 @@ jobs:
         if: github.ref_name == 'release-2.x' && (github.event_name == 'push' || github.event.inputs.release_spec == 'stable')
         run: devbox run -- just publish-artifacts ./.release/stable.yaml ghcr.io/nutanix-cloud-native
 
+  # Discover NKP version tags from the bundles release-spec so each version
+  # builds on its own runner (parallel + smaller peak disk than one sequential job).
+  prepare-bundle-matrix:
+    name: Prepare Bundle Matrix
+    runs-on:
+      - self-hosted-nutanix-medium
+    outputs:
+      name: ${{ steps.spec.outputs.name }}
+      release-spec-file: ${{ steps.spec.outputs.release-spec-file }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Determine release spec
+        id: spec
+        run: |
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            echo "name=dev" >> "$GITHUB_OUTPUT"
+            echo "release-spec-file=./.release/dev-bundles.yaml" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${{ github.event.inputs.release_spec }}" >> "$GITHUB_OUTPUT"
+            echo "release-spec-file=./.release/${{ github.event.inputs.release_spec }}-bundles.yaml" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install yq
+        env:
+          YQ_VERSION: v4.44.3
+        run: |
+          curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64" -o /tmp/yq
+          chmod +x /tmp/yq
+          echo "/tmp" >> "$GITHUB_PATH"
+
+      - name: Build matrix
+        id: matrix
+        run: |
+          spec="${{ steps.spec.outputs.release-spec-file }}"
+          matrix="$(yq -o=json -I=0 \
+            '[.releases[] | select(.includeApplicationImages == true) | {"tagName": .tagName, "fileName": .fileName}]' \
+            "$spec")"
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+          echo "Bundle matrix: ${matrix}"
+          if [[ "${matrix}" == "[]" ]]; then
+            echo "::error::No releases with includeApplicationImages=true in ${spec}"
+            exit 1
+          fi
+
   publish-bundles:
-    name: Publish Bundles
+    name: Publish Bundle (${{ matrix.tagName }})
+    needs: prepare-bundle-matrix
     runs-on:
       - self-hosted-nutanix-medium
     permissions:
       contents: read
       id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.prepare-bundle-matrix.outputs.matrix) }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -93,51 +145,143 @@ jobs:
           role-to-assume: arn:aws:iam::139475575661:role/nkp-nutanix-product-catalog
           aws-region: us-west-2
 
-      # Outputs: steps.spec.outputs.name (dev|stable), steps.spec.outputs.release-spec-file (./.release/<name>.yaml)
-      - name: Determine release spec
-        id: spec
+      - name: Build Bundle
         run: |
-          if [[ "${{ github.event_name }}" == "push" ]]; then
-            echo "name=dev" >> "$GITHUB_OUTPUT"
-            echo "release-spec-file=./.release/dev-bundles.yaml" >> "$GITHUB_OUTPUT"
-          else
-            echo "name=${{ github.event.inputs.release_spec }}" >> "$GITHUB_OUTPUT"
-            echo "release-spec-file=./.release/${{ github.event.inputs.release_spec }}-bundles.yaml" >> "$GITHUB_OUTPUT"
-          fi
+          mkdir -p ./bundles
+          bundle="./bundles/${{ matrix.fileName }}"
+          devbox run -- just create-collection-full-bundle \
+            "${{ matrix.tagName }}" \
+            "${bundle}" \
+            "${{ needs.prepare-bundle-matrix.outputs.release-spec-file }}"
 
-      - name: Build Bundles
-        run: devbox run -- just build-full-bundles "${{ steps.spec.outputs.release-spec-file }}" ./bundles
-
-      - name: Upload Bundles to S3 and Generate Summary
+      - name: Upload Bundle to S3 and Generate Summary
         env:
           # S3 destination defined in nutanix-ncn/artifacts-store/infra/terraform/terraform.tfvars
-          S3_DEST: s3://ncn-artifacts.infra.nkp.sh/nkp-nutanix-product-catalog/bundles/${{ steps.spec.outputs.name }}
-          DOWNLOAD_BASE: https://artifacts.infra.nkp.sh/nkp-nutanix-product-catalog/bundles/${{ steps.spec.outputs.name }}
-          SPEC_NAME: ${{ steps.spec.outputs.name }}
+          S3_DEST: s3://ncn-artifacts.infra.nkp.sh/nkp-nutanix-product-catalog/bundles/${{ needs.prepare-bundle-matrix.outputs.name }}
+          DOWNLOAD_BASE: https://artifacts.infra.nkp.sh/nkp-nutanix-product-catalog/bundles/${{ needs.prepare-bundle-matrix.outputs.name }}
+          SPEC_NAME: ${{ needs.prepare-bundle-matrix.outputs.name }}
+          TAG_NAME: ${{ matrix.tagName }}
+          FILENAME: ${{ matrix.fileName }}
         run: |
+          bundle="./bundles/${FILENAME}"
+          if [[ ! -f "$bundle" ]]; then
+            echo "::error::Expected bundle missing: ${bundle}"
+            exit 1
+          fi
+
+          echo "Uploading $bundle -> ${S3_DEST}/${FILENAME}"
+          aws s3 cp "$bundle" "${S3_DEST}/${FILENAME}"
+
+          {
+            echo "## Bundle Artifact (${SPEC_NAME} / ${TAG_NAME})"
+            echo ""
+            echo "| Bundle | Download URL |"
+            echo "|--------|-------------|"
+            echo "| \`${FILENAME}\` | ${DOWNLOAD_BASE}/${FILENAME} |"
+            echo ""
+            echo "> **Commit:** \`${{ github.sha }}\` | **Spec:** \`${SPEC_NAME}\` | **NKP:** \`${TAG_NAME}\` | **Run:** [#${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          html_file="./bundles/summary-${TAG_NAME}.html"
+          cat > "$html_file" <<EOF
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <title>NKP Product Catalog - Bundle ${TAG_NAME} (${SPEC_NAME})</title>
+          <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #24292f; }
+            h1 { border-bottom: 2px solid #0969da; padding-bottom: .5rem; }
+            table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+            th, td { padding: .75rem 1rem; text-align: left; border-bottom: 1px solid #d0d7de; }
+            th { background: #f6f8fa; font-weight: 600; }
+            a { color: #0969da; text-decoration: none; }
+            a:hover { text-decoration: underline; }
+            .meta { color: #656d76; font-size: .875rem; margin-bottom: 1.5rem; }
+            code { background: #f6f8fa; padding: .15em .4em; border-radius: 3px; font-size: .9em; }
+          </style>
+          </head>
+          <body>
+          <h1>Bundle Artifact (${SPEC_NAME} / ${TAG_NAME})</h1>
+          <p class="meta">Commit: <code>${{ github.sha }}</code> &middot; Spec: <code>${SPEC_NAME}</code> &middot; NKP: <code>${TAG_NAME}</code> &middot; Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)</p>
+          <table>
+          <thead><tr><th>Bundle</th><th>Download URL</th></tr></thead>
+          <tbody>
+          <tr><td><code>${FILENAME}</code></td><td><a href="${DOWNLOAD_BASE}/${FILENAME}">${DOWNLOAD_BASE}/${FILENAME}</a></td></tr>
+          </tbody>
+          </table>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload Summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-summary-${{ matrix.tagName }}
+          path: ./bundles/summary-${{ matrix.tagName }}.html
+          if-no-files-found: ignore
+
+  summarize-bundles:
+    name: Summarize Bundles
+    needs:
+      - prepare-bundle-matrix
+      - publish-bundles
+    if: always() && needs.prepare-bundle-matrix.result == 'success'
+    runs-on:
+      - self-hosted-nutanix-medium
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::139475575661:role/nkp-nutanix-product-catalog
+          aws-region: us-west-2
+
+      - name: List uploaded bundles and write summary
+        env:
+          S3_DEST: s3://ncn-artifacts.infra.nkp.sh/nkp-nutanix-product-catalog/bundles/${{ needs.prepare-bundle-matrix.outputs.name }}
+          DOWNLOAD_BASE: https://artifacts.infra.nkp.sh/nkp-nutanix-product-catalog/bundles/${{ needs.prepare-bundle-matrix.outputs.name }}
+          SPEC_NAME: ${{ needs.prepare-bundle-matrix.outputs.name }}
+          MATRIX_JSON: ${{ needs.prepare-bundle-matrix.outputs.matrix }}
+          BUNDLE_JOB_RESULT: ${{ needs.publish-bundles.result }}
+        run: |
+          mkdir -p ./bundles
+          mapfile -t expected < <(echo "$MATRIX_JSON" | python3 -c 'import json,sys; [print(i["fileName"]) for i in json.load(sys.stdin)]')
+
           artifacts=()
-          for bundle in ./bundles/*.tar; do
-            [ -f "$bundle" ] || continue
-            filename=$(basename "$bundle")
-            echo "Uploading $bundle -> ${S3_DEST}/${filename}"
-            aws s3 cp "$bundle" "${S3_DEST}/${filename}"
-            artifacts+=("$filename")
+          missing=()
+          for filename in "${expected[@]}"; do
+            if aws s3 ls "${S3_DEST}/${filename}" >/dev/null 2>&1; then
+              artifacts+=("$filename")
+            else
+              missing+=("$filename")
+            fi
           done
 
-          # GitHub Step Summary
           {
             echo "## Bundle Artifacts (${SPEC_NAME})"
+            echo ""
+            echo "Matrix job result: \`${BUNDLE_JOB_RESULT}\`"
             echo ""
             echo "| Bundle | Download URL |"
             echo "|--------|-------------|"
             for f in "${artifacts[@]}"; do
               echo "| \`${f}\` | ${DOWNLOAD_BASE}/${f} |"
             done
+            if ((${#missing[@]})); then
+              echo ""
+              echo "### Missing"
+              for f in "${missing[@]}"; do
+                echo "- \`${f}\`"
+              done
+            fi
             echo ""
             echo "> **Commit:** \`${{ github.sha }}\` | **Spec:** \`${SPEC_NAME}\` | **Run:** [#${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          # HTML summary
           html_file="./bundles/summary.html"
           cat > "$html_file" <<EOF
           <!DOCTYPE html>
@@ -177,9 +321,15 @@ jobs:
           </html>
           EOF
 
+          if ((${#missing[@]})); then
+            echo "::warning::Missing bundles: ${missing[*]}"
+            exit 1
+          fi
+
       - name: Upload Summary
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: bundle-summary
           path: ./bundles/summary.html
+          if-no-files-found: ignore
