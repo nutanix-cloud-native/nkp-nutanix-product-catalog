@@ -33,7 +33,7 @@ jobs:
       packages: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install NIX
         uses: cachix/install-nix-action@v31
@@ -72,7 +72,7 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Determine release spec
         id: spec
@@ -121,7 +121,7 @@ jobs:
         include: ${{ fromJson(needs.prepare-bundle-matrix.outputs.matrix) }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install NIX
         uses: cachix/install-nix-action@v31
@@ -140,7 +140,7 @@ jobs:
           password: ${{ secrets.NUTANIX_DOCKERHUB_PASSWORD }}
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::139475575661:role/nkp-nutanix-product-catalog
           aws-region: us-west-2
@@ -216,7 +216,7 @@ jobs:
 
       - name: Upload Summary
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: bundle-summary-${{ matrix.tagName }}
           path: ./bundles/summary-${{ matrix.tagName }}.html
@@ -235,7 +235,7 @@ jobs:
       id-token: write
     steps:
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::139475575661:role/nkp-nutanix-product-catalog
           aws-region: us-west-2
@@ -328,7 +328,7 @@ jobs:
 
       - name: Upload Summary
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: bundle-summary
           path: ./bundles/summary.html
