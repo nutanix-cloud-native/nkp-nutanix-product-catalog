@@ -17,6 +17,8 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: kserve
+  annotations:
+    apps.kommander.d2iq.io/main-release: "true"
   namespace: ${workspaceNamespace}
 spec:
   chartRef:
