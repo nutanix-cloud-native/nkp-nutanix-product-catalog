@@ -3,4 +3,6 @@ kind: Kustomization
 resources:
 - job.yaml
 - auth-dispatch-iam-cookie.yaml
+- iam-api-forwardauth.yaml
+- iam-api-celine.yaml
 ---

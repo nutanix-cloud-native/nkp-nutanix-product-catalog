@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: iamv2-dex-registration-1.0.3
+  name: iamv2-dex-registration-1.0.4
   namespace: ${workspaceNamespace}
 spec:
   backoffLimit: 5
@@ -12,7 +12,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: dex-registration
-          image: harbor.eng.nutanix.com/nc-orchestrator/nutanix-central-orchestrator:precommit-nutanix-central-orchestrator-fc0f931
+          image: harbor.eng.nutanix.com/nc-orchestrator/nutanix-central-orchestrator:precommit-nutanix-central-orchestrator-75116a3
           imagePullPolicy: IfNotPresent
           env:
             - name: WORKSPACE_NAMESPACE

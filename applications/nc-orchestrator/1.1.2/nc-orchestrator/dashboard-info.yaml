@@ -10,4 +10,4 @@ data:
   dashboardLink: /dm/index.html
   docsLink: https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Central
   name: Nutanix Central Connection
-  version: "1.0.0"
+  version: "1.1.2"

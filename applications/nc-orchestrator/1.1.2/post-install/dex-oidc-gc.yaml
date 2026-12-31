@@ -6,7 +6,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: iamv2-dex-oidc-gc-1.0.0
+  name: iamv2-dex-oidc-gc-1.1.2
   namespace: ${workspaceNamespace}
   labels:
     app.kubernetes.io/component: dex-oidc

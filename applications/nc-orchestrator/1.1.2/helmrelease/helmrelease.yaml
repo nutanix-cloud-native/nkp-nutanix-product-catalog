@@ -1,10 +1,10 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
-  name: ${releaseName}-chart
+  name: ${releaseName}-iam-chart
   namespace: ${releaseNamespace}
 spec:
-  interval: 1m
+  interval: 24h
   ref:
     tag: 9.9.16
   url: oci://harbor.eng.nutanix.com/iamv2/nutanix-central
@@ -20,7 +20,7 @@ spec:
     namespace: ${releaseNamespace}
   chartRef:
     kind: OCIRepository
-    name: ${releaseName}-chart
+    name: ${releaseName}-iam-chart
     namespace: ${releaseNamespace}
   timeout: 15m0s
   install:
@@ -35,20 +35,7 @@ spec:
     crds: CreateReplace
     remediation:
       retries: 5
-  # Chart defaults (iamv2 ingress, bootstrapSecrets, iamBootstrap off).
-  # Only enable/disable subcharts for this phase.
-  values:
-    create-namespace:
-      enabled: false
-    cpaas-common-utilities-role-nc:
-      enabled: false
-    cpaas-common-utilities-job-nc:
-      enabled: false
-    nc-cloudnative-pg-cluster:
-      enabled: false
-    nc-valkey-cluster:
-      enabled: false
-    iamv2:
-      enabled: true
-      namespace: nc-system
+  valuesFrom:
+  - kind: ConfigMap
+    name: ${releaseName}-iam-config-defaults
 ---

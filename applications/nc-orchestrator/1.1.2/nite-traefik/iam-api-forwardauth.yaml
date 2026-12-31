@@ -1,0 +1,95 @@
+# Federated /api/iam → NITE ForwardAuth → iam-proxy.
+# Stock Ingress iam-proxy stays FA-free for public OIDC/login when no federated
+# credentials are present. This IngressRoute matches NC federated header,
+# X-ntnx-api-key, or NITE session cookie.
+#
+# NITE 0.1.0-dev.a405fa4 returns the NKP IAMv2 id token as oidc_id_token (not
+# Authorization). Authorization remains NITE's ServiceAccount token for kube
+# routes. Align with chart middleware nutanix-iam-token-exchange-forwardauth-iam:
+# copy oidc_id_token; list federated header / API key so Traefik strips them.
+#
+# Requires Traefik allowCrossNamespace (NITE kommanderOverrides) and auth-dispatch
+# (shared forwardauth* → 127.0.0.1:8090) so federated credentials hit NITE.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: nite-iam-api-forwardauth
+  namespace: kommander
+  labels:
+    app.kubernetes.io/component: nite-iam-api-forwardauth
+    app.kubernetes.io/part-of: nc-orchestrator
+spec:
+  forwardAuth:
+    # Same auth-dispatch entrypoint as forwardauth-full: federated header /
+    # X-ntnx-api-key / _nite_session → NITE /oauth2/auth; else stock TFA.
+    address: http://127.0.0.1:8090/
+    trustForwardHeader: true
+    authRequestHeaders:
+      - X-Federated-Iamv2-Id-Token
+      - X-ntnx-api-key
+      - Cookie
+      - X-Forwarded-Host
+      - X-Forwarded-Proto
+      - X-Forwarded-Uri
+      - X-Forwarded-Method
+      - X-Forwarded-For
+      - Authorization
+    authResponseHeaders:
+      - oidc_id_token
+      - X-Federated-Iamv2-Id-Token
+      - X-ntnx-api-key
+    addAuthCookiesToResponse:
+      - _nite_session
+      - kommander_profile_name
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: iam-api-federated
+  namespace: kommander
+  labels:
+    app.kubernetes.io/component: nite-iam-api-forwardauth
+    app.kubernetes.io/part-of: nc-orchestrator
+spec:
+  entryPoints:
+    - websecure
+  tls: {}
+  routes:
+    - kind: Rule
+      # Beat Ingress iam-proxy when federated credentials are present.
+      priority: 10050
+      match: PathPrefix(`/api/iam`) && (HeaderRegexp(`X-Federated-Iamv2-Id-Token`, `.+`) || HeaderRegexp(`X-ntnx-api-key`, `.+`) || HeaderRegexp(`Cookie`, `(^|;\s*)_nite_session=`))
+      middlewares:
+        - name: nite-iam-api-forwardauth
+      services:
+        - kind: Service
+          name: iam-proxy
+          namespace: nc-system
+          port: https
+          scheme: https
+---
+# Direct /api/iam calls that already carry Authorization: Bearer <NKP JWT>.
+# No ForwardAuth — iam-proxy ext_authz validates the JWT. Priority below the
+# federated FA route so NC X-Federated / API key / _nite_session still prefer NITE.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: iam-api-bearer-direct
+  namespace: kommander
+  labels:
+    app.kubernetes.io/component: nite-iam-api-forwardauth
+    app.kubernetes.io/part-of: nc-orchestrator
+spec:
+  entryPoints:
+    - websecure
+  tls: {}
+  routes:
+    - kind: Rule
+      priority: 10040
+      match: PathPrefix(`/api/iam`) && HeaderRegexp(`Authorization`, `(?i)^Bearer\s+.+`)
+      services:
+        - kind: Service
+          name: iam-proxy
+          namespace: nc-system
+          port: https
+          scheme: https

@@ -5,6 +5,7 @@ resources:
   - clusterrole.yaml
   - clusterrolebinding.yaml
   - middleware-oidc-tenant.yaml
+  - middleware-logout-to-login.yaml
   - dex-oidc-owner.yaml
   - job.yaml
   - dex-oidc-gc.yaml

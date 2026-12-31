@@ -1,0 +1,25 @@
+# Domain /api/iam → celine (beats iam-api-federated). Celine reverse-proxies to
+# iam-proxy and injects Authorization from NTNX_IAM_ACCESS_TOKEN after dion
+# strips the browser Bearer and attaches X-Federated (ENG-959287).
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: iam-api-celine
+  namespace: kommander
+  labels:
+    app.kubernetes.io/component: iam-api-celine
+    app.kubernetes.io/part-of: nc-orchestrator
+spec:
+  entryPoints:
+    - websecure
+  tls: {}
+  routes:
+    - kind: Rule
+      # Above iam-api-federated (10050) and iam-api-bearer-direct (10040).
+      priority: 10060
+      match: PathPrefix(`/api/iam`)
+      services:
+        - kind: Service
+          name: celine
+          namespace: celine
+          port: 8091

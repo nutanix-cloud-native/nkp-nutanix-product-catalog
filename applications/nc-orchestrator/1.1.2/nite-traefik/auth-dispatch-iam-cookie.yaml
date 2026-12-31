@@ -1,13 +1,13 @@
 # VIP one-password after interceptDexCallback:
 # AuthN code is exchanged by celine (seeds NTNX_IAM_ID_TOKEN). Dex TFA never
 # completes, so auth-dispatch must not fall through to traefik-forward-auth.
-# When that cookie is present, route ForwardAuth to celine FederatedForwardAuth
-# via the real Service celine/celine (always tracks pods).
+# When that cookie is present (and no federated credentials matched nite),
+# route ForwardAuth to celine FederatedForwardAuth via Service celine/celine.
 #
 # Requires Traefik --providers.kubernetescrd.allowCrossNamespace=true, baked into
 # NITE kommanderOverrides.additionalArguments (wins via traefik-cluster-overrides).
-# NC federated header / _nite_session stay on NITE (priority 10001).
-# Cookie-less first login stays on TFA (priority 10000).
+# NC federated header / X-ntnx-api-key / _nite_session → NITE (priority 10003).
+# Cookie-only VIP SSO → celine (priority 10002). Cookie-less first login → TFA (10000).
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:

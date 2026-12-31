@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${releaseName}-config-defaults
+  namespace: ${releaseNamespace}
+data:
+  values.yaml: |
+    create-namespace:
+      enabled: true
+      namespaceOverride: nc-system
+    cpaas-common-utilities-role-nc:
+      enabled: true
+      namespaceOverride: nc-system
+    cpaas-common-utilities-job-nc:
+      enabled: true
+      namespaceOverride: nc-system
+      priorityClassNameEnabled: false
+      priorityClassName: ""
+    nc-cloudnative-pg-cluster:
+      enabled: true
+      namespaceOverride: nc-system
+    nc-valkey-cluster:
+      enabled: true
+      namespaceOverride: nc-system
+    iamv2:
+      enabled: false
+---

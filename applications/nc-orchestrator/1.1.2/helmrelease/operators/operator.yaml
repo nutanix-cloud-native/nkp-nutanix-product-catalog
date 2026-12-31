@@ -4,7 +4,7 @@ metadata:
   name: ${releaseName}-operator-chart
   namespace: ${releaseNamespace}
 spec:
-  interval: 1m
+  interval: 24h
   ref:
     tag: 1.0.18
   url: oci://harbor.eng.nutanix.com/iamv2/nc-cpaas
@@ -32,19 +32,7 @@ spec:
     crds: CreateReplace
     remediation:
       retries: 30
-  # Phase toggles only — chart defaults cover the rest.
-  values:
-    create-namespace:
-      enabled: true
-      namespaceOverride: cpaas-system
-    cloudnative-pg:
-      enabled: true
-      namespaceOverride: cpaas-system
-    cpaas-valkey-operator:
-      enabled: true
-      namespaceOverride: cpaas-system
-    cpaas-common-utilities-role:
-      enabled: false
-    cpaas-common-utilities-job:
-      enabled: false
+  valuesFrom:
+  - kind: ConfigMap
+    name: ${releaseName}-operators-config-defaults
 ---

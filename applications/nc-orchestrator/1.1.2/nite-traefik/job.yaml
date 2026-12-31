@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: nite-traefik-overrides-1.0.0
+  name: nite-traefik-overrides-1.1.2
   namespace: ${workspaceNamespace}
 spec:
   backoffLimit: 8
@@ -24,6 +24,11 @@ spec:
               CM=nutanix-iam-token-exchange-traefik-overrides
               # IMPORTANT: use unbraced $var in this script — NKP/Flux postBuild
               # substitute strips unknown braced placeholders (same bug as dex-oidc-gc).
+              #
+              # IngressRoute/Middleware CRs live only in this phase's YAML
+              # (auth-dispatch-iam-cookie.yaml, iam-api-forwardauth.yaml,
+              # iam-api-celine.yaml). This Job only patches Traefik + stock
+              # ForwardAuth middlewares and verifies the Flux-applied routes.
               echo "waiting for ConfigMap $NS/$CM ..."
               i=0
               while ! kubectl -n "$NS" get configmap "$CM" >/dev/null 2>&1; do
@@ -80,53 +85,38 @@ spec:
               done
 
               echo "switching shared ForwardAuth middlewares → http://127.0.0.1:8090/"
-              kubectl -n "$NS" patch middleware forwardauth --type=merge -p='{"spec":{"forwardAuth":{"address":"http://127.0.0.1:8090/","trustForwardHeader":true,"authResponseHeaders":["X-Forwarded-User","Impersonate-User","Impersonate-Group","X-Federated-Iamv2-Id-Token"],"addAuthCookiesToResponse":["_nite_session","kommander_profile_name"]}}}'
-              kubectl -n "$NS" patch middleware forwardauth-full --type=merge -p='{"spec":{"forwardAuth":{"address":"http://127.0.0.1:8090/","trustForwardHeader":true,"authResponseHeaders":["X-Forwarded-User","Impersonate-User","Impersonate-Group","Authorization","X-Federated-Iamv2-Id-Token"],"addAuthCookiesToResponse":["_nite_session","kommander_profile_name"]}}}'
-              kubectl -n "$NS" patch middleware forwardauth-grafana --type=merge -p='{"spec":{"forwardAuth":{"address":"http://127.0.0.1:8090/","trustForwardHeader":true,"authResponseHeaders":["X-Forwarded-User","X-Federated-Iamv2-Id-Token"],"addAuthCookiesToResponse":["_nite_session","kommander_profile_name"]}}}'
+              # List X-Federated-Iamv2-Id-Token and X-ntnx-api-key so Traefik strips
+              # them (NITE never returns those headers). Match NITE a405fa4 chart.
+              kubectl -n "$NS" patch middleware forwardauth --type=merge -p='{"spec":{"forwardAuth":{"address":"http://127.0.0.1:8090/","trustForwardHeader":true,"authResponseHeaders":["X-Forwarded-User","Impersonate-User","Impersonate-Group","X-Federated-Iamv2-Id-Token","X-ntnx-api-key"],"addAuthCookiesToResponse":["_nite_session","kommander_profile_name"]}}}'
+              kubectl -n "$NS" patch middleware forwardauth-full --type=merge -p='{"spec":{"forwardAuth":{"address":"http://127.0.0.1:8090/","trustForwardHeader":true,"authResponseHeaders":["X-Forwarded-User","Impersonate-User","Impersonate-Group","Authorization","X-Federated-Iamv2-Id-Token","X-ntnx-api-key"],"addAuthCookiesToResponse":["_nite_session","kommander_profile_name"]}}}'
+              kubectl -n "$NS" patch middleware forwardauth-grafana --type=merge -p='{"spec":{"forwardAuth":{"address":"http://127.0.0.1:8090/","trustForwardHeader":true,"authResponseHeaders":["X-Forwarded-User","X-Federated-Iamv2-Id-Token","X-ntnx-api-key"],"addAuthCookiesToResponse":["_nite_session","kommander_profile_name"]}}}'
 
-              # VIP: NTNX_IAM_ID_TOKEN → celine FederatedForwardAuth via cross-NS
-              # Service celine/celine (always tracks pods; no manual Endpoints).
-              echo "ensuring auth-dispatch IAM-cookie → celine/celine FA route"
+              # Drop legacy Endpoints-based FA target if present (replaced by
+              # cross-namespace Service celine/celine in auth-dispatch-iam-cookie.yaml).
               kubectl -n "$NS" delete svc celine-forwardauth --ignore-not-found || true
               kubectl -n "$NS" delete endpoints celine-forwardauth --ignore-not-found || true
-              kubectl apply -f - <<'EOF'
-              apiVersion: traefik.io/v1alpha1
-              kind: Middleware
-              metadata:
-                name: auth-dispatch-celine-path
-                namespace: kommander
-                labels:
-                  app.kubernetes.io/component: auth-dispatch-iam-cookie
-                  app.kubernetes.io/part-of: nc-orchestrator
-              spec:
-                replacePath:
-                  path: /forwardauth/kommander
-              ---
-              apiVersion: traefik.io/v1alpha1
-              kind: IngressRoute
-              metadata:
-                name: auth-dispatch-iam-cookie
-                namespace: kommander
-                labels:
-                  app.kubernetes.io/component: auth-dispatch-iam-cookie
-                  app.kubernetes.io/part-of: nc-orchestrator
-              spec:
-                entryPoints:
-                  - auth-dispatch
-                routes:
-                  - kind: Rule
-                    priority: 10002
-                    match: HeaderRegexp(`Cookie`, `(^|;\s*)NTNX_IAM_ID_TOKEN=`)
-                    middlewares:
-                      - name: auth-dispatch-celine-path
-                    services:
-                      - name: celine
-                        namespace: celine
-                        port: 8091
-              EOF
+
+              echo "waiting for Flux-applied IngressRoutes..."
+              i=0
+              while true; do
+                kubectl -n "$NS" get ingressroute auth-dispatch-iam-cookie >/dev/null 2>&1 \
+                  && kubectl -n "$NS" get ingressroute iam-api-federated >/dev/null 2>&1 \
+                  && kubectl -n "$NS" get ingressroute iam-api-bearer-direct >/dev/null 2>&1 \
+                  && kubectl -n "$NS" get ingressroute iam-api-celine >/dev/null 2>&1 \
+                  && break
+                i=$((i + 1))
+                if [ "$i" -gt 60 ]; then
+                  echo "ERROR: expected IngressRoutes not present (auth-dispatch-iam-cookie, iam-api-*)" >&2
+                  exit 1
+                fi
+                sleep 5
+              done
 
               kubectl -n "$NS" get appdeployment "$AD" -o jsonpath='{.spec.clusterConfigOverrides}{"\n"}'
               kubectl -n "$NS" get middleware forwardauth -o jsonpath='forwardauth={.spec.forwardAuth.address}{"\n"}'
               kubectl -n "$NS" get ingressroute auth-dispatch-iam-cookie -o jsonpath='iam-cookie={.spec.routes[0].services}{"\n"}'
-              echo "done — Traefik allowCrossNamespace + auth-dispatch → celine/celine"
+              kubectl -n "$NS" get ingressroute iam-api-federated -o jsonpath='iam-api={.spec.routes[0].match}{"\n"}'
+              kubectl -n "$NS" get ingressroute iam-api-bearer-direct -o jsonpath='iam-bearer={.spec.routes[0].match}{"\n"}'
+              kubectl -n "$NS" get ingressroute iam-api-celine -o jsonpath='iam-celine={.spec.routes[0].match} prio={.spec.routes[0].priority}{"\n"}'
+              echo "done — Traefik allowCrossNamespace + ForwardAuth patched; routes owned by phase YAML"
 ---

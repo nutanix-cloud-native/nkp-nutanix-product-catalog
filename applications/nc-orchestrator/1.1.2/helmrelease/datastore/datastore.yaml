@@ -1,10 +1,10 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
-  name: ${releaseName}-chart
+  name: ${releaseName}-datastore-chart
   namespace: ${releaseNamespace}
 spec:
-  interval: 1m
+  interval: 24h
   ref:
     tag: 9.9.16
   url: oci://harbor.eng.nutanix.com/iamv2/nutanix-central
@@ -20,7 +20,7 @@ spec:
     namespace: ${releaseNamespace}
   chartRef:
     kind: OCIRepository
-    name: ${releaseName}-chart
+    name: ${releaseName}-datastore-chart
     namespace: ${releaseNamespace}
   timeout: 15m0s
   install:
@@ -35,26 +35,7 @@ spec:
     crds: CreateReplace
     remediation:
       retries: 5
-  # Chart defaults cover cert/cleanup TTLs and priorityClassName (NKP has no
-  # PriorityClass "default"). Phase only toggles which subcharts run.
-  values:
-    create-namespace:
-      enabled: true
-      namespaceOverride: nc-system
-    cpaas-common-utilities-role-nc:
-      enabled: true
-      namespaceOverride: nc-system
-    cpaas-common-utilities-job-nc:
-      enabled: true
-      namespaceOverride: nc-system
-      priorityClassNameEnabled: false
-      priorityClassName: ""
-    nc-cloudnative-pg-cluster:
-      enabled: true
-      namespaceOverride: nc-system
-    nc-valkey-cluster:
-      enabled: true
-      namespaceOverride: nc-system
-    iamv2:
-      enabled: false
+  valuesFrom:
+  - kind: ConfigMap
+    name: ${releaseName}-config-defaults
 ---

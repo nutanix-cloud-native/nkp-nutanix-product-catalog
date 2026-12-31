@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${releaseName}-operators-config-defaults
+  namespace: ${releaseNamespace}
+data:
+  values.yaml: |
+    create-namespace:
+      enabled: true
+      namespaceOverride: cpaas-system
+    cloudnative-pg:
+      enabled: true
+      namespaceOverride: cpaas-system
+    cpaas-valkey-operator:
+      enabled: true
+      namespaceOverride: cpaas-system
+    cpaas-common-utilities-role:
+      enabled: false
+    cpaas-common-utilities-job:
+      enabled: false
+---

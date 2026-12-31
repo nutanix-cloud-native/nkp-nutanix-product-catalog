@@ -6,20 +6,25 @@ metadata:
 data:
   values.yaml: |
     # nite (nutanix-iam-token-exchange) — NC federated ForwardAuth in kommander.
-    # Secrets (except Dex verify-only) are created by phase-6 Job ensure-nite-secrets
-    # from in-cluster NKP IAM in nc-system — not Prism Central ZK/APLOSService:
+    # Pin: v0.1.0-dev.a405fa4 (a405fa4 service-account support) from
+    # harbor.eng.nutanix.com/nc-orchestrator. Adds X-ntnx-api-key
+    # auth, session-stored IAM id_token → oidc_id_token, and strips federated
+    # headers / API key on switched shared ForwardAuth middlewares.
+    # Secrets (except Dex verify-only) are created by phase-6 Job:
+    #   session-secret / session-key       (initContainer; HMAC + AES for _nite_session)
     #   nc-nkp-iamv2-token-exchange-client  (OIDC client against nc-system IAM)
     #   iamv2-client-tls                    (copy of iam-proxy-control-plane-tls)
     #   dex-client-secret-kube-apiserver, dex-tls  (already on NKP; Job verifies)
     #
     # Why NITE (not celine /forwardauth/kommander): NITE exchanges
-    # X-Federated-Iamv2-Id-Token for Dex + Impersonate-* headers. Without
-    # kommanderOverrides + AppDeployment wiring, Kommander UI stays on stock
-    # traefik-forward-auth (AUTH_HOST=VIP) and NC domain URLs 307 to the VIP.
-    # Phase-8 Job patches AppDeployment/traefik to reference the overrides CM.
+    # X-Federated-Iamv2-Id-Token (or X-ntnx-api-key) for Dex + Impersonate-*
+    # headers. Without kommanderOverrides + AppDeployment wiring, Kommander UI
+    # stays on stock traefik-forward-auth (AUTH_HOST=VIP) and NC domain URLs
+    # 307 to the VIP. Phase-8 Job patches AppDeployment/traefik to reference
+    # the overrides CM.
     image:
-      repository: harbor.eng.nutanix.com/public-manoj.surudwad/nutanix-iam-token-exchange
-      tag: v0.1.0-dev.827d033
+      repository: harbor.eng.nutanix.com/nc-orchestrator/nutanix-iam-token-exchange
+      tag: v0.1.0-dev.a405fa4
       pullPolicy: IfNotPresent
     config:
       LISTEN_ADDRESS: ":8080"
@@ -59,7 +64,9 @@ data:
       dispatch:
         enabled: true
         entryPoint: auth-dispatch
-        priority: 10001
+        # Beat auth-dispatch-iam-cookie (10002) when X-Federated / API key /
+        # _nite_session is present so NC→ikat traffic is not stolen to celine.
+        priority: 10003
       apiServer:
         enabled: true
       # Creates CM nutanix-iam-token-exchange-traefik-overrides. Phase-8 Job:
@@ -71,9 +78,9 @@ data:
       kommanderOverrides:
         enabled: true
         # Point shared forwardauth* at auth-dispatch:
-        #   federated header / _nite_session → NITE
-        #   NTNX_IAM_ID_TOKEN cookie → celine /forwardauth/kommander
-        #   else → stock TFA (first VIP login)
+        #   federated header / X-ntnx-api-key / _nite_session → NITE (prio 10003)
+        #   NTNX_IAM_ID_TOKEN cookie only → celine /forwardauth/kommander (10002)
+        #   else → stock TFA (first VIP login) (10000)
         switchMiddlewares: true
         # Helm replaces additionalArguments lists — must repeat Kommander defaults
         # plus allowCrossNamespace so auth-dispatch can target celine/celine
