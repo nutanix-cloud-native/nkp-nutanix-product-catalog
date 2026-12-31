@@ -1,0 +1,81 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nite-secrets-1.1.2
+  namespace: ${workspaceNamespace}
+spec:
+  backoffLimit: 5
+  ttlSecondsAfterFinished: null
+  template:
+    spec:
+      serviceAccountName: iamv2-postinstall
+      restartPolicy: OnFailure
+      # NITE 0.1.0-dev.a405fa4 requires signed/encrypted _nite_session Secrets
+      # (chart does not create them). Ensure idempotently before ensure-nite-secrets.
+      initContainers:
+        - name: nite-session-secrets
+          image: docker.io/mesosphere/kubectl:v1.34.1-alpine
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              set -eu
+              NS=kommander
+              SEC=nutanix-iam-token-exchange-session-secret
+              KEY=nutanix-iam-token-exchange-session-key
+              ensure() {
+                name="$1"
+                if kubectl -n "$NS" get secret "$name" >/dev/null 2>&1; then
+                  echo "secret $NS/$name already exists"
+                  return 0
+                fi
+                tmp=$(mktemp)
+                # NITE reads SECRET/ENCRYPTION_KEY from env. Raw binary from
+                # /dev/urandom often fails UTF-8 env injection and crashes with
+                # "encryption-key must be 16, 24 or 32 bytes". Emit 32 ASCII hex
+                # chars (16 random bytes) so length stays exact (busybox image).
+                dd if=/dev/urandom bs=16 count=1 2>/dev/null \
+                  | hexdump -v -e '/1 "%02x"' > "$tmp"
+                kubectl -n "$NS" create secret generic "$name" --from-file=secret="$tmp"
+                kubectl -n "$NS" label secret "$name" app.kubernetes.io/part-of=nutanix-iam-token-exchange --overwrite
+                rm -f "$tmp"
+                echo "created secret $NS/$name"
+              }
+              ensure "$SEC"
+              ensure "$KEY"
+      containers:
+        - name: nite-secrets
+          # jobs binary from celine commit 75116a3 (ensure-nite-secrets).
+          image: harbor.eng.nutanix.com/nc-orchestrator/nutanix-central-orchestrator:precommit-nutanix-central-orchestrator-75116a3
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: IAM_NAMESPACE
+              value: "nc-system"
+            - name: IAM_HOST
+              value: "https://iam-proxy.nc-system.svc:8443"
+            - name: IAM_MTLS_HOST
+              value: "https://iam-proxy.nc-system.svc:8445"
+            - name: IAM_CERT_SECRET
+              value: "iam-proxy-control-plane-tls"
+            - name: DEX_NAMESPACE
+              value: "kommander"
+            - name: TRAEFIK_SERVICE
+              value: "kommander-traefik"
+            # NITE Secrets land in kommander (chart mount namespace), sourced from NKP IAM.
+            - name: NITE_SECRETS_NAMESPACE
+              value: "kommander"
+            - name: NITE_OAUTH_SECRET_NAME
+              value: "nc-nkp-iamv2-token-exchange-client"
+            - name: NITE_TLS_SECRET_NAME
+              value: "iamv2-client-tls"
+            - name: NITE_CLIENT_NAME
+              value: "nkp-nite-token-exchange"
+            - name: NITE_DEX_CLIENT_SECRET_NAME
+              value: "dex-client-secret-kube-apiserver"
+            - name: NITE_DEX_TLS_SECRET_NAME
+              value: "dex-tls"
+          command:
+            - /usr/local/bin/jobs
+          args:
+            - ensure-nite-secrets

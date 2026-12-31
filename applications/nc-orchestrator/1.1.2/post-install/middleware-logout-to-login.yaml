@@ -1,0 +1,32 @@
+# IAM UI OIDC client hardcodes post_logout_redirect_uri="/". AuthN 302s to VIP
+# `/`, which is otherwise a Traefik 404. Redirect root → AuthN loginURL.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: iam-logout-to-login
+  namespace: nc-system
+spec:
+  redirectRegex:
+    permanent: false
+    regex: ^(https?://[^/]+)/?$
+    replacement: $1/ui/iam/login
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: iam-root-to-login
+  namespace: nc-system
+spec:
+  entryPoints:
+    - websecure
+  tls: {}
+  routes:
+    - kind: Rule
+      match: Path(`/`)
+      priority: 50
+      middlewares:
+        - name: iam-logout-to-login
+      services:
+        - kind: Service
+          name: iam-proxy
+          port: https

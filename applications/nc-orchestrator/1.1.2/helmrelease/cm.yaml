@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${releaseName}-iam-config-defaults
+  namespace: ${releaseNamespace}
+data:
+  values.yaml: |
+    create-namespace:
+      enabled: false
+    cpaas-common-utilities-role-nc:
+      enabled: false
+    cpaas-common-utilities-job-nc:
+      enabled: false
+    nc-cloudnative-pg-cluster:
+      enabled: false
+    nc-valkey-cluster:
+      enabled: false
+    iamv2:
+      enabled: true
+      namespace: nc-system
+---
